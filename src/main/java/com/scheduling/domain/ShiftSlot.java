@@ -1,0 +1,58 @@
+package com.scheduling.domain;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+/**
+ * 班次槽位（一岗一槽）：排班的原子指派单位。
+ *
+ * <p>每个槽位恰好绑定一个日期、一个班次、一个技能与绝对起止时间；
+ * {@link #employee} 为可变的指派结果，默认 {@code null}（未指派）。</p>
+ */
+public class ShiftSlot {
+
+    private final LocalDate date;
+    private final Shift shift;
+    private final String skill;
+    private final LocalDateTime startAt;
+    private final LocalDateTime endAt;
+
+    private Employee employee;
+
+    public ShiftSlot(LocalDate date, Shift shift, String skill, LocalDateTime startAt, LocalDateTime endAt) {
+        this.date = date;
+        this.shift = shift;
+        this.skill = skill;
+        this.startAt = startAt;
+        this.endAt = endAt;
+        this.employee = null;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public Shift getShift() {
+        return shift;
+    }
+
+    public String getSkill() {
+        return skill;
+    }
+
+    public LocalDateTime getStartAt() {
+        return startAt;
+    }
+
+    public LocalDateTime getEndAt() {
+        return endAt;
+    }
+
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
+    }
+}
