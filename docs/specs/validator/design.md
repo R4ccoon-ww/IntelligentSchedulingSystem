@@ -6,7 +6,7 @@
 
 ## 输入 / 输出
 
-- 输入：`schedule.json`（排班结果）+ 原始输入（employees/leaves/shifts/rules 重读）。
+- 输入：已求解的槽位列表（`List<ShiftSlot>`，含员工指派）+ 原始输入（employees/leaves/shifts/rules）。`schedule.json` 的读写由 cli-strategy spec 负责。
 - 输出：`Violation` 列表 + `ScoreBreakdown`；写出 `violations.txt` 与打分分解。
 
 ## 校验模型
