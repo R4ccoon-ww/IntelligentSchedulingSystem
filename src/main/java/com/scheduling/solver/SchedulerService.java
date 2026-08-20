@@ -31,7 +31,7 @@ public class SchedulerService {
                 .withConstraintProviderClass(SchedulingConstraintProvider.class)
                 .withRandomSeed(randomSeed)
                 .withTerminationConfig(new TerminationConfig()
-                        .withBestScoreFeasible(true)
+                        .withUnimprovedStepCountLimit(100)
                         .withSpentLimit(FALLBACK_SPENT_LIMIT));
         this.solverFactory = SolverFactory.create(solverConfig);
     }

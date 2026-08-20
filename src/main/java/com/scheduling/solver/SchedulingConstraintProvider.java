@@ -21,8 +21,10 @@ import java.util.List;
 /**
  * 排班约束提供者：定义硬约束 H1–H5 与软约束 S1–S3。
  *
- * <p>硬约束权重按层级递减（100000/10000/1000/100/10），实现最小违规优先级
- * H3 &gt; H4 &gt; H2 &gt; H1 &gt; H5。</p>
+ * <p>硬约束权重按层级递减（H3=100000、H4=10000、H2=1000、H1=100、H5=10），
+ * 在预期问题规模（每周 ≤ 约 1000 个槽位）下给出近似的违规优先级
+ * H3 &gt; H4 &gt; H2 &gt; H1 &gt; H5，而非严格的字典序优先级：
+ * 极端违规数量下，低权重约束的累加值可能压过高权重约束。</p>
  */
 public class SchedulingConstraintProvider implements ConstraintProvider {
 
@@ -83,7 +85,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
      * H1 未指派：槽位未安排任何员工。
      */
     public Constraint h1Unassigned(ConstraintFactory constraintFactory) {
-        return constraintFactory.forEachIncludingNullVars(ShiftSlot.class)
+        return constraintFactory.forEachIncludingUnassigned(ShiftSlot.class)
                 .filter(slot -> slot.getEmployee() == null)
                 .penalize(HardSoftScore.ONE_HARD, slot -> W_H1_UNASSIGNED)
                 .asConstraint("H1 unassigned");
@@ -93,7 +95,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
      * H2 技能：被派员工必须拥有该槽位要求的技能。
      */
     public Constraint h2Skill(ConstraintFactory constraintFactory) {
-        return constraintFactory.forEachIncludingNullVars(ShiftSlot.class)
+        return constraintFactory.forEachIncludingUnassigned(ShiftSlot.class)
                 .filter(slot -> slot.getEmployee() != null
                         && !slot.getEmployee().skills().contains(slot.getSkill()))
                 .penalize(HardSoftScore.ONE_HARD, slot -> W_H2_SKILL)

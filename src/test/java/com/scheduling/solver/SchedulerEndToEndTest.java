@@ -66,4 +66,24 @@ class SchedulerEndToEndTest {
         assertThat(assignmentIds(first)).isEqualTo(assignmentIds(second));
         assertThat(first.getScore()).isEqualTo(second.getScore());
     }
+
+    @Test
+    void optimizesSoftPreferencesInsteadOfStoppingAtFirstFeasibleSolution() {
+        Employee alice = new Employee("e1", "Alice", Set.of("收银"), Set.of("早班"), Set.of(), "");
+        Employee bob = new Employee("e2", "Bob", Set.of("收银"), Set.of(), Set.of(), "");
+        Employee carol = new Employee("e3", "Carol", Set.of("收银"), Set.of("早班"), Set.of(), "");
+
+        ShiftSlot slot = new ShiftSlot(0L, monday, shift, "收银",
+                LocalDateTime.of(2026, 8, 24, 8, 0), LocalDateTime.of(2026, 8, 24, 16, 0));
+
+        Schedule solution = service.solve(new Schedule(monday, List.of(slot), List.of(alice, bob, carol),
+                List.<Leave>of(), new LaborRules(8, 40, 6, 11, 1)));
+
+        assertThat(solution.getScore()).isNotNull();
+        assertThat(solution.getScore().hardScore()).isZero();
+        // Bob has no shift-type preference; Alice and Carol do. A solver that stops at the first
+        // hard-feasible solution could leave the slot on Bob (soft 0), but the optimizing
+        // termination must reward the satisfied S1 preference (soft 1).
+        assertThat(solution.getScore().softScore()).isEqualTo(1);
+    }
 }
