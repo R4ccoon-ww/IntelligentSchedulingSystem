@@ -6,6 +6,8 @@ import ai.timefold.solver.core.api.score.stream.ConstraintCollectors;
 import ai.timefold.solver.core.api.score.stream.ConstraintFactory;
 import ai.timefold.solver.core.api.score.stream.ConstraintProvider;
 import ai.timefold.solver.core.api.score.stream.Joiners;
+import ai.timefold.solver.core.api.score.stream.bi.BiConstraintStream;
+import ai.timefold.solver.core.api.score.stream.uni.UniConstraintStream;
 import com.scheduling.domain.Employee;
 import com.scheduling.domain.LaborRules;
 import com.scheduling.domain.Leave;
@@ -44,6 +46,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                 h5RestDaysPerWeek(constraintFactory),
                 s1PreferredShiftType(constraintFactory),
                 s2PreferredRestDay(constraintFactory),
+                s3Fairness(constraintFactory),
         };
     }
 
@@ -198,6 +201,28 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                         7 - workingDays < rules.minRestDaysPerWeek())
                 .penalize(HardSoftScore.ONE_HARD, (employee, workingDays, rules) -> W_H5_LABOR)
                 .asConstraint("H5 rest days per week");
+    }
+
+    /**
+     * S3 公平：各员工周工时偏离平均值的工时数（两段 groupBy）。
+     */
+    public Constraint s3Fairness(ConstraintFactory constraintFactory) {
+        BiConstraintStream<Employee, Duration> hoursPerEmployee = constraintFactory
+                .forEach(ShiftSlot.class)
+                .groupBy(ShiftSlot::getEmployee,
+                        ConstraintCollectors.sumDuration(SchedulingConstraintProvider::durationOf));
+
+        UniConstraintStream<Duration> average = constraintFactory
+                .forEach(ShiftSlot.class)
+                .groupBy(ShiftSlot::getEmployee,
+                        ConstraintCollectors.sumDuration(SchedulingConstraintProvider::durationOf))
+                .groupBy(ConstraintCollectors.averageDuration((employee, hours) -> hours));
+
+        return hoursPerEmployee.join(average)
+                .filter((employee, hours, avg) -> !hours.equals(avg))
+                .penalize(HardSoftScore.ONE_SOFT, (employee, hours, avg) ->
+                        (int) (Math.abs(hours.toMinutes() - avg.toMinutes()) / 60))
+                .asConstraint("S3 fairness");
     }
 
     private static Duration durationOf(ShiftSlot slot) {
