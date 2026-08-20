@@ -4,6 +4,7 @@ import ai.timefold.solver.core.api.score.buildin.hardsoft.HardSoftScore;
 import ai.timefold.solver.core.api.score.stream.Constraint;
 import ai.timefold.solver.core.api.score.stream.ConstraintFactory;
 import ai.timefold.solver.core.api.score.stream.ConstraintProvider;
+import ai.timefold.solver.core.api.score.stream.Joiners;
 import com.scheduling.domain.ShiftSlot;
 
 /**
@@ -15,7 +16,22 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
     public Constraint[] defineConstraints(ConstraintFactory constraintFactory) {
         return new Constraint[]{
                 h2Skill(constraintFactory),
+                h3NoOverlap(constraintFactory),
         };
+    }
+
+    /**
+     * H3 不重叠：同一员工不得同时被派到时间重叠的两个槽位（绝对时间，含跨午夜）。
+     */
+    public Constraint h3NoOverlap(ConstraintFactory constraintFactory) {
+        return constraintFactory.forEach(ShiftSlot.class)
+                .join(ShiftSlot.class,
+                        Joiners.equal(ShiftSlot::getEmployee),
+                        Joiners.lessThan(ShiftSlot::getStartAt))
+                .filter((a, b) -> a.getStartAt().isBefore(b.getEndAt())
+                        && b.getStartAt().isBefore(a.getEndAt()))
+                .penalize(HardSoftScore.ONE_HARD, (a, b) -> 100000)
+                .asConstraint("H3 no-overlap");
     }
 
     /**
