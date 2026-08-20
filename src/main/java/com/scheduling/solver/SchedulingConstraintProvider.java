@@ -5,6 +5,7 @@ import ai.timefold.solver.core.api.score.stream.Constraint;
 import ai.timefold.solver.core.api.score.stream.ConstraintFactory;
 import ai.timefold.solver.core.api.score.stream.ConstraintProvider;
 import ai.timefold.solver.core.api.score.stream.Joiners;
+import com.scheduling.domain.Leave;
 import com.scheduling.domain.ShiftSlot;
 
 /**
@@ -17,6 +18,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
         return new Constraint[]{
                 h2Skill(constraintFactory),
                 h3NoOverlap(constraintFactory),
+                h4Leave(constraintFactory),
         };
     }
 
@@ -32,6 +34,19 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                         && b.getStartAt().isBefore(a.getEndAt()))
                 .penalize(HardSoftScore.ONE_HARD, (a, b) -> 100000)
                 .asConstraint("H3 no-overlap");
+    }
+
+    /**
+     * H4 请假：被派员工在槽位日期处于请假（可跨天）范围内。
+     */
+    public Constraint h4Leave(ConstraintFactory constraintFactory) {
+        return constraintFactory.forEach(ShiftSlot.class)
+                .join(Leave.class,
+                        Joiners.equal(slot -> slot.getEmployee().id(), Leave::employeeId))
+                .filter((slot, leave) -> !leave.startDate().isAfter(slot.getDate())
+                        && !leave.endDate().isBefore(slot.getDate()))
+                .penalize(HardSoftScore.ONE_HARD, (slot, leave) -> 10000)
+                .asConstraint("H4 leave");
     }
 
     /**
