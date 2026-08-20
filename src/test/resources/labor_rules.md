@@ -1,0 +1,5 @@
+max_daily_hours=10
+max_weekly_hours=48
+max_consecutive_days=5
+min_rest_hours=12
+min_rest_days_per_week=2
