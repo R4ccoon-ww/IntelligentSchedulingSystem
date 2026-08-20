@@ -19,9 +19,9 @@ class ShiftSlotTest {
     private final LocalDateTime end = LocalDateTime.of(2026, 8, 24, 16, 0);
 
     @Test
-    void identicalIdentityFieldsAreEqualRegardlessOfEmployee() {
-        ShiftSlot a = new ShiftSlot(date, shift, "收银", start, end);
-        ShiftSlot b = new ShiftSlot(date, shift, "收银", start, end);
+    void sameIdIsEqualRegardlessOfEmployeeAndBusinessFields() {
+        ShiftSlot a = new ShiftSlot(1L, date, shift, "收银", start, end);
+        ShiftSlot b = new ShiftSlot(1L, date, shift, "主管", start.plusHours(1), end.plusHours(1));
         b.setEmployee(new Employee("e1", "Alice", Set.of("收银"), Set.of(), Set.of(), ""));
 
         assertThat(a.getEmployee()).isNull();
@@ -31,16 +31,16 @@ class ShiftSlotTest {
     }
 
     @Test
-    void differingIdentityFieldBreaksEquality() {
-        ShiftSlot a = new ShiftSlot(date, shift, "收银", start, end);
-        ShiftSlot b = new ShiftSlot(date, shift, "主管", start, end);
+    void differingIdBreaksEquality() {
+        ShiftSlot a = new ShiftSlot(1L, date, shift, "收银", start, end);
+        ShiftSlot b = new ShiftSlot(2L, date, shift, "收银", start, end);
 
         assertThat(a).isNotEqualTo(b);
     }
 
     @Test
     void toStringIsUseful() {
-        ShiftSlot slot = new ShiftSlot(date, shift, "收银", start, end);
+        ShiftSlot slot = new ShiftSlot(1L, date, shift, "收银", start, end);
 
         assertThat(slot.toString())
                 .contains("morning")

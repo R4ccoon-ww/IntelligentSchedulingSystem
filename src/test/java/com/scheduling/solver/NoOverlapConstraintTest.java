@@ -19,6 +19,8 @@ class NoOverlapConstraintTest {
     private final Shift shift = new Shift("morning", "早班",
             LocalTime.of(8, 0), LocalTime.of(16, 0), false, Map.of("收银", 1));
 
+    private long nextId = 0L;
+
     private ConstraintVerifier<SchedulingConstraintProvider, Schedule> verifier;
 
     @BeforeEach
@@ -28,7 +30,7 @@ class NoOverlapConstraintTest {
     }
 
     private ShiftSlot slot(LocalDateTime start, LocalDateTime end, Employee employee) {
-        ShiftSlot slot = new ShiftSlot(date, shift, "收银", start, end);
+        ShiftSlot slot = new ShiftSlot(nextId++, date, shift, "收银", start, end);
         slot.setEmployee(employee);
         return slot;
     }
@@ -85,6 +87,21 @@ class NoOverlapConstraintTest {
 
         verifier.verifyThat(SchedulingConstraintProvider::h3NoOverlap)
                 .given(night, early)
+                .penalizesBy(100000);
+    }
+
+    @Test
+    void identicalSlotsForSameEmployeePenalizeHard() {
+        Employee alice = new Employee("e1", "Alice", Set.of("收银"), Set.of(), Set.of(), "");
+        // 需求人数 > 1 时，同一 (日期, 班次, 技能) 产生起止完全相同的两个槽位，
+        // 仅靠 id 区分；二者仍构成同一员工的重叠指派。
+        ShiftSlot a = slot(LocalDateTime.of(2026, 8, 24, 8, 0),
+                LocalDateTime.of(2026, 8, 24, 16, 0), alice);
+        ShiftSlot b = slot(LocalDateTime.of(2026, 8, 24, 8, 0),
+                LocalDateTime.of(2026, 8, 24, 16, 0), alice);
+
+        verifier.verifyThat(SchedulingConstraintProvider::h3NoOverlap)
+                .given(a, b)
                 .penalizesBy(100000);
     }
 }

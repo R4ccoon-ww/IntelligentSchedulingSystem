@@ -24,6 +24,8 @@ class LaborRuleConstraintTest {
     private final LaborRules rules = new LaborRules(8, 40, 6, 11, 1);
     private final Employee alice = new Employee("e1", "Alice", Set.of("收银"), Set.of(), Set.of(), "");
 
+    private long nextId = 0L;
+
     private ConstraintVerifier<SchedulingConstraintProvider, Schedule> verifier;
 
     @BeforeEach
@@ -33,7 +35,7 @@ class LaborRuleConstraintTest {
     }
 
     private ShiftSlot slotOn(LocalDate day, int startHour, int endHour) {
-        ShiftSlot slot = new ShiftSlot(day, shift, "收银",
+        ShiftSlot slot = new ShiftSlot(nextId++, day, shift, "收银",
                 LocalDateTime.of(day, LocalTime.of(startHour, 0)),
                 LocalDateTime.of(day, LocalTime.of(endHour, 0)));
         slot.setEmployee(alice);
@@ -104,7 +106,7 @@ class LaborRuleConstraintTest {
     @Test
     void insufficientRestBetweenShiftsPenalizesHard() {
         ShiftSlot first = slotOn(monday, 8, 16);
-        ShiftSlot second = new ShiftSlot(monday, shift, "收银",
+        ShiftSlot second = new ShiftSlot(nextId++, monday, shift, "收银",
                 LocalDateTime.of(monday, LocalTime.of(23, 0)),
                 LocalDateTime.of(monday.plusDays(1), LocalTime.of(7, 0)));
         second.setEmployee(alice);

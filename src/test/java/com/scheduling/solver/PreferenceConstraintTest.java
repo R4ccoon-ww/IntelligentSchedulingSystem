@@ -21,6 +21,8 @@ class PreferenceConstraintTest {
     private final Shift shift = new Shift("morning", "早班",
             LocalTime.of(8, 0), LocalTime.of(16, 0), false, Map.of("收银", 1));
 
+    private long nextId = 0L;
+
     private ConstraintVerifier<SchedulingConstraintProvider, Schedule> verifier;
 
     @BeforeEach
@@ -30,7 +32,7 @@ class PreferenceConstraintTest {
     }
 
     private ShiftSlot slotOn(LocalDate day, Employee employee) {
-        ShiftSlot slot = new ShiftSlot(day, shift, "收银",
+        ShiftSlot slot = new ShiftSlot(nextId++, day, shift, "收银",
                 LocalDateTime.of(day, LocalTime.of(8, 0)), LocalDateTime.of(day, LocalTime.of(16, 0)));
         slot.setEmployee(employee);
         return slot;

@@ -34,9 +34,9 @@ class SchedulerEndToEndTest {
         Employee alice = new Employee("e1", "Alice", Set.of("收银"), Set.of(), Set.of(), "");
         Employee bob = new Employee("e2", "Bob", Set.of("收银"), Set.of(), Set.of(), "");
 
-        ShiftSlot slot1 = new ShiftSlot(monday, shift, "收银",
+        ShiftSlot slot1 = new ShiftSlot(0L, monday, shift, "收银",
                 LocalDateTime.of(2026, 8, 24, 8, 0), LocalDateTime.of(2026, 8, 24, 16, 0));
-        ShiftSlot slot2 = new ShiftSlot(monday.plusDays(1), shift, "收银",
+        ShiftSlot slot2 = new ShiftSlot(1L, monday.plusDays(1), shift, "收银",
                 LocalDateTime.of(2026, 8, 25, 8, 0), LocalDateTime.of(2026, 8, 25, 16, 0));
 
         return new Schedule(monday, List.of(slot1, slot2), List.of(alice, bob),

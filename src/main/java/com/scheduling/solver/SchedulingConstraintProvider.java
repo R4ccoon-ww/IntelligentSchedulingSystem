@@ -104,10 +104,8 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
      * H3 不重叠：同一员工不得同时被派到时间重叠的两个槽位（绝对时间，含跨午夜）。
      */
     public Constraint h3NoOverlap(ConstraintFactory constraintFactory) {
-        return constraintFactory.forEach(ShiftSlot.class)
-                .join(ShiftSlot.class,
-                        Joiners.equal(ShiftSlot::getEmployee),
-                        Joiners.lessThan(ShiftSlot::getStartAt))
+        return constraintFactory.forEachUniquePair(ShiftSlot.class,
+                        Joiners.equal(ShiftSlot::getEmployee))
                 .filter((a, b) -> a.getStartAt().isBefore(b.getEndAt())
                         && b.getStartAt().isBefore(a.getEndAt()))
                 .penalize(HardSoftScore.ONE_HARD, (a, b) -> W_H3_NO_OVERLAP)

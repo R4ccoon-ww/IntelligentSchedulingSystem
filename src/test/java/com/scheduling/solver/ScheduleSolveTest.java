@@ -34,7 +34,7 @@ class ScheduleSolveTest {
         LocalDate date = LocalDate.of(2026, 8, 24);
         Shift shift = new Shift("morning", "早班", LocalTime.of(8, 0), LocalTime.of(16, 0),
                 false, Map.of("收银", 1));
-        ShiftSlot slot = new ShiftSlot(date, shift, "收银",
+        ShiftSlot slot = new ShiftSlot(0L, date, shift, "收银",
                 LocalDateTime.of(2026, 8, 24, 8, 0), LocalDateTime.of(2026, 8, 24, 16, 0));
         Employee alice = new Employee("e1", "Alice", Set.of("收银"), Set.of(), Set.of(), "");
 

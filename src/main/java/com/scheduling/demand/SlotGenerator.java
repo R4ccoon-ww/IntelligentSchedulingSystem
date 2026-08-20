@@ -13,6 +13,9 @@ import java.util.List;
  */
 public class SlotGenerator {
 
+    /** 递增槽位 id 计数器，保证同一生成器产出的所有槽位拥有唯一 {@link ShiftSlot#getId()}。 */
+    private long nextId = 0L;
+
     /**
      * 生成 {@code count} 个槽位。
      *
@@ -29,7 +32,7 @@ public class SlotGenerator {
 
         List<ShiftSlot> slots = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            slots.add(new ShiftSlot(date, shift, skill, startAt, endAt));
+            slots.add(new ShiftSlot(nextId++, date, shift, skill, startAt, endAt));
         }
         return slots;
     }
