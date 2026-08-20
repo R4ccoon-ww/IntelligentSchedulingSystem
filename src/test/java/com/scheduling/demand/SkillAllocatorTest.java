@@ -27,6 +27,8 @@ class SkillAllocatorTest {
         Map<String, Integer> result = allocator.allocate(1, weights);
 
         assertThat(result).containsExactlyInAnyOrderEntriesOf(Map.of("A", 1, "B", 1));
+        // 有意为之：配比为正的技能至少 1 人，因此 Σcount 可能大于 total（此处 2 > 1）。
+        assertThat(result.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(2);
     }
 
     @Test

@@ -13,6 +13,10 @@ public class StaffingCalculator {
      * @return max(0, ceil(forecast / capacity))
      */
     public int headcount(double forecast, int capacityPerEmployee) {
+        if (capacityPerEmployee <= 0) {
+            throw new IllegalArgumentException(
+                    "capacityPerEmployee must be positive, got " + capacityPerEmployee);
+        }
         return Math.max(0, (int) Math.ceil(forecast / capacityPerEmployee));
     }
 }

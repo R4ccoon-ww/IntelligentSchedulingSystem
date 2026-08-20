@@ -69,6 +69,23 @@ class DemandServiceTest {
         assertThat(service.plan(traffic(0), List.of(morning, night), WEEK_START, 20)).isEmpty();
     }
 
+    @Test
+    void crossMidnightShiftCoversMidnightEndingBucket() {
+        // "23:00-00:00" 的结束时间必须归一化到 1440，否则夜班（22:00-06:00）会漏掉该小时客流。
+        List<TrafficEntry> traffic = new ArrayList<>();
+        for (int week = 0; week < 4; week++) {
+            for (int day = 0; day < 7; day++) {
+                LocalDate date = FIRST_MONDAY.plusDays(week * 7L + day);
+                traffic.add(new TrafficEntry(date, "23:00-00:00", 100));
+            }
+        }
+
+        List<ShiftSlot> slots = service.plan(traffic, List.of(night), WEEK_START, 20);
+
+        // 预测 100 → ceil(100/20)=5；5 × 7 天 = 35 槽。
+        assertThat(slots).hasSize(35);
+    }
+
     private List<TrafficEntry> traffic(int baseCount) {
         List<TrafficEntry> entries = new ArrayList<>();
         for (int week = 0; week < 4; week++) {

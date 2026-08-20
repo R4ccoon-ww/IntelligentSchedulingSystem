@@ -3,6 +3,7 @@ package com.scheduling.demand;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StaffingCalculatorTest {
 
@@ -31,5 +32,11 @@ class StaffingCalculatorTest {
     @Test
     void exactMultipleCapacity() {
         assertThat(calculator.headcount(40, 20)).isEqualTo(2);
+    }
+
+    @Test
+    void nonPositiveCapacityIsRejected() {
+        assertThatThrownBy(() -> calculator.headcount(100, 0))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -2,6 +2,7 @@ package com.scheduling.domain;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * 班次槽位（一岗一槽）：排班的原子指派单位。
@@ -54,5 +55,37 @@ public class ShiftSlot {
 
     public void setEmployee(Employee employee) {
         this.employee = employee;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof ShiftSlot other)) {
+            return false;
+        }
+        return date.equals(other.date)
+                && shift.equals(other.shift)
+                && skill.equals(other.skill)
+                && startAt.equals(other.startAt)
+                && endAt.equals(other.endAt);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(date, shift, skill, startAt, endAt);
+    }
+
+    @Override
+    public String toString() {
+        return "ShiftSlot{" +
+                "date=" + date +
+                ", shift=" + shift.id() +
+                ", skill='" + skill + '\'' +
+                ", startAt=" + startAt +
+                ", endAt=" + endAt +
+                ", employee=" + employee +
+                '}';
     }
 }

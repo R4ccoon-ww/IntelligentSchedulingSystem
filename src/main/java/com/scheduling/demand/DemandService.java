@@ -81,7 +81,11 @@ public class DemandService {
 
     private int[] parseBucket(String bucket) {
         String[] parts = bucket.split("-");
-        return new int[]{toMinutes(parts[0]), toMinutes(parts[1])};
+        int endMinutes = toMinutes(parts[1]);
+        if (endMinutes == 0) {
+            endMinutes = MINUTES_PER_DAY;
+        }
+        return new int[]{toMinutes(parts[0]), endMinutes};
     }
 
     private int toMinutes(LocalTime time) {

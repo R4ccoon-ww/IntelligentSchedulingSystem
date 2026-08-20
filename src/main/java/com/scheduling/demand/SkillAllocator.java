@@ -21,12 +21,13 @@ public class SkillAllocator {
         }
 
         Map<String, Integer> result = new LinkedHashMap<>();
-        for (Map.Entry<String, Integer> entry : requiredBySkill.entrySet()) {
-            int weight = entry.getValue();
+        // 按技能名排序迭代，保证结果槽位顺序可复现，与输入 Map 的迭代顺序无关。
+        for (String skill : requiredBySkill.keySet().stream().sorted().toList()) {
+            int weight = requiredBySkill.get(skill);
             int count = weight > 0
                     ? Math.max(1, (int) Math.round(total * weight / (double) weightSum))
                     : 0;
-            result.put(entry.getKey(), count);
+            result.put(skill, count);
         }
         return result;
     }
