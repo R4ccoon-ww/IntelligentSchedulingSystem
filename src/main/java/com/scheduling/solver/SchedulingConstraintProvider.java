@@ -2,11 +2,18 @@ package com.scheduling.solver;
 
 import ai.timefold.solver.core.api.score.buildin.hardsoft.HardSoftScore;
 import ai.timefold.solver.core.api.score.stream.Constraint;
+import ai.timefold.solver.core.api.score.stream.ConstraintCollectors;
 import ai.timefold.solver.core.api.score.stream.ConstraintFactory;
 import ai.timefold.solver.core.api.score.stream.ConstraintProvider;
 import ai.timefold.solver.core.api.score.stream.Joiners;
+import com.scheduling.domain.LaborRules;
 import com.scheduling.domain.Leave;
 import com.scheduling.domain.ShiftSlot;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * 排班约束提供者：定义硬约束 H1–H5 与软约束 S1–S3。
@@ -19,6 +26,11 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                 h2Skill(constraintFactory),
                 h3NoOverlap(constraintFactory),
                 h4Leave(constraintFactory),
+                h5DailyHours(constraintFactory),
+                h5WeeklyHours(constraintFactory),
+                h5ConsecutiveDays(constraintFactory),
+                h5RestBetweenShifts(constraintFactory),
+                h5RestDaysPerWeek(constraintFactory),
         };
     }
 
@@ -58,5 +70,118 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                         && !slot.getEmployee().skills().contains(slot.getSkill()))
                 .penalize(HardSoftScore.ONE_HARD, slot -> 1000)
                 .asConstraint("H2 skill");
+    }
+
+    /**
+     * H5-1 每日工时：某员工某天工时超过上限。
+     */
+    public Constraint h5DailyHours(ConstraintFactory constraintFactory) {
+        return constraintFactory.forEach(ShiftSlot.class)
+                .groupBy(
+                        ShiftSlot::getEmployee,
+                        ShiftSlot::getDate,
+                        ConstraintCollectors.sumDuration(SchedulingConstraintProvider::durationOf))
+                .join(constraintFactory.from(LaborRules.class))
+                .filter((employee, date, hours, rules) ->
+                        hours.compareTo(Duration.ofHours(rules.maxDailyHours())) > 0)
+                .penalize(HardSoftScore.ONE_HARD, (employee, date, hours, rules) -> 10)
+                .asConstraint("H5 daily hours");
+    }
+
+    /**
+     * H5-2 每周工时：某员工一周工时超过上限。
+     */
+    public Constraint h5WeeklyHours(ConstraintFactory constraintFactory) {
+        return constraintFactory.forEach(ShiftSlot.class)
+                .groupBy(
+                        ShiftSlot::getEmployee,
+                        ConstraintCollectors.sumDuration(SchedulingConstraintProvider::durationOf))
+                .join(constraintFactory.from(LaborRules.class))
+                .filter((employee, hours, rules) ->
+                        hours.toMinutes() > rules.maxWeeklyHours() * 60L)
+                .penalize(HardSoftScore.ONE_HARD, (employee, hours, rules) -> 10)
+                .asConstraint("H5 weekly hours");
+    }
+
+    /**
+     * H5-3 连续工作天数：某员工连续工作天数超过上限。
+     */
+    public Constraint h5ConsecutiveDays(ConstraintFactory constraintFactory) {
+        return constraintFactory.forEach(ShiftSlot.class)
+                .groupBy(
+                        ShiftSlot::getEmployee,
+                        ConstraintCollectors.toList(ShiftSlot::getDate))
+                .join(constraintFactory.from(LaborRules.class))
+                .filter((employee, dates, rules) ->
+                        maxConsecutiveDays(dates) > rules.maxConsecutiveDays())
+                .penalize(HardSoftScore.ONE_HARD, (employee, dates, rules) -> 10)
+                .asConstraint("H5 consecutive days");
+    }
+
+    /**
+     * H5-4 班间休息：某员工相邻班次之间休息不足。
+     */
+    public Constraint h5RestBetweenShifts(ConstraintFactory constraintFactory) {
+        return constraintFactory.forEach(ShiftSlot.class)
+                .groupBy(
+                        ShiftSlot::getEmployee,
+                        ConstraintCollectors.toList())
+                .join(constraintFactory.from(LaborRules.class))
+                .filter((employee, slots, rules) ->
+                        hasInsufficientRest(slots, rules.minRestHours()))
+                .penalize(HardSoftScore.ONE_HARD, (employee, slots, rules) -> 10)
+                .asConstraint("H5 rest between shifts");
+    }
+
+    /**
+     * H5-5 每周休息天数：某员工一周休息天数不足。
+     */
+    public Constraint h5RestDaysPerWeek(ConstraintFactory constraintFactory) {
+        return constraintFactory.forEach(ShiftSlot.class)
+                .groupBy(
+                        ShiftSlot::getEmployee,
+                        ConstraintCollectors.countDistinct(ShiftSlot::getDate))
+                .join(constraintFactory.from(LaborRules.class))
+                .filter((employee, workingDays, rules) ->
+                        7 - workingDays < rules.minRestDaysPerWeek())
+                .penalize(HardSoftScore.ONE_HARD, (employee, workingDays, rules) -> 10)
+                .asConstraint("H5 rest days per week");
+    }
+
+    private static Duration durationOf(ShiftSlot slot) {
+        return Duration.between(slot.getStartAt(), slot.getEndAt());
+    }
+
+    private static long maxConsecutiveDays(List<LocalDate> dates) {
+        List<LocalDate> sorted = dates.stream().distinct().sorted().toList();
+        if (sorted.isEmpty()) {
+            return 0;
+        }
+        long maxRun = 1;
+        long run = 1;
+        for (int i = 1; i < sorted.size(); i++) {
+            if (sorted.get(i).equals(sorted.get(i - 1).plusDays(1))) {
+                run++;
+                maxRun = Math.max(maxRun, run);
+            } else {
+                run = 1;
+            }
+        }
+        return maxRun;
+    }
+
+    private static boolean hasInsufficientRest(List<ShiftSlot> slots, int minRestHours) {
+        List<ShiftSlot> sorted = slots.stream()
+                .sorted(Comparator.comparing(ShiftSlot::getStartAt))
+                .toList();
+        for (int i = 0; i + 1 < sorted.size(); i++) {
+            ShiftSlot previous = sorted.get(i);
+            ShiftSlot next = sorted.get(i + 1);
+            Duration rest = Duration.between(previous.getEndAt(), next.getStartAt());
+            if (!rest.isNegative() && rest.toMinutes() < minRestHours * 60L) {
+                return true;
+            }
+        }
+        return false;
     }
 }
