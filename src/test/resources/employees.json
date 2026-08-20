@@ -14,5 +14,9 @@
     "preferredShiftTypes": ["早班", "晚班"],
     "preferredRestDays": ["SATURDAY", "SUNDAY"],
     "notes": "新员工"
+  },
+  {
+    "id": "E003",
+    "name": "王五"
   }
 ]

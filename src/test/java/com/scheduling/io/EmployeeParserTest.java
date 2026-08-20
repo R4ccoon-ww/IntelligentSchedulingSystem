@@ -20,7 +20,7 @@ class EmployeeParserTest {
 
         List<Employee> employees = parser.parse(file);
 
-        assertThat(employees).hasSize(2);
+        assertThat(employees).hasSize(3);
 
         Employee first = employees.get(0);
         assertThat(first.id()).isEqualTo("E001");
@@ -37,5 +37,13 @@ class EmployeeParserTest {
         assertThat(second.preferredShiftTypes()).containsExactlyInAnyOrder("早班", "晚班");
         assertThat(second.preferredRestDays()).containsExactlyInAnyOrder(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
         assertThat(second.notes()).isEqualTo("新员工");
+
+        Employee third = employees.get(2);
+        assertThat(third.id()).isEqualTo("E003");
+        assertThat(third.name()).isEqualTo("王五");
+        assertThat(third.skills()).isEmpty();
+        assertThat(third.preferredShiftTypes()).isEmpty();
+        assertThat(third.preferredRestDays()).isEmpty();
+        assertThat(third.notes()).isEmpty();
     }
 }
