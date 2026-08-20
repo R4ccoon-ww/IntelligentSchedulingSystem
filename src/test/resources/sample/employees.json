@@ -1,0 +1,10 @@
+[
+  {
+    "id": "E001",
+    "name": "张三",
+    "skills": ["收银"],
+    "preferredShiftTypes": ["早班"],
+    "preferredRestDays": ["MONDAY"],
+    "notes": ""
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "morning",
+    "name": "早班",
+    "start": "08:00",
+    "end": "16:00",
+    "requiredBySkill": { "收银": 2, "主管": 1 }
+  }
+]

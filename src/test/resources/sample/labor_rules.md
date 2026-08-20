@@ -1,0 +1,1 @@
+max_daily_hours=10
