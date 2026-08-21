@@ -2,6 +2,7 @@ package com.scheduling.cli;
 
 import com.scheduling.domain.Employee;
 import com.scheduling.domain.LaborRules;
+import com.scheduling.domain.Leave;
 import com.scheduling.domain.Shift;
 import com.scheduling.domain.ShiftSlot;
 import com.scheduling.validator.ValidationReport;
@@ -54,6 +55,41 @@ class GreedyStrategyTest {
         assertThat(unassigned).isEqualTo(1);
         ValidationReport report = validator.validate(solved, List.of(e1), List.of(), rules());
         assertThat(report.breakdown().hardScore()).isPositive();
+    }
+
+    @Test
+    void excludesEmployeeWithoutRequiredSkill() {
+        Employee e1 = new Employee("E001", "张三", Set.of("主管"), Set.of(), Set.of(), "");
+
+        List<ShiftSlot> solved = strategy.solve(List.of(slot(0L, MONDAY)), List.of(e1), List.of(), rules());
+
+        assertThat(solved.get(0).getEmployee()).isNull();
+    }
+
+    @Test
+    void excludesEmployeeOnLeave() {
+        Employee e1 = new Employee("E001", "张三", Set.of("收银"), Set.of(), Set.of(), "");
+        Leave leave = new Leave("E001", MONDAY, MONDAY);
+
+        List<ShiftSlot> solved = strategy.solve(List.of(slot(0L, MONDAY)), List.of(e1), List.of(leave), rules());
+
+        assertThat(solved.get(0).getEmployee()).isNull();
+    }
+
+    @Test
+    void respectsMaxDailyHours() {
+        Employee e1 = new Employee("E001", "张三", Set.of("收银"), Set.of(), Set.of(), "");
+        Shift evening = new Shift("evening", "晚班",
+                LocalTime.of(16, 0), LocalTime.of(23, 0), false, Map.of("收银", 1));
+        ShiftSlot s1 = slot(0L, MONDAY);
+        ShiftSlot s2 = new ShiftSlot(1L, MONDAY, evening, "收银",
+                LocalDateTime.of(MONDAY, LocalTime.of(16, 0)),
+                LocalDateTime.of(MONDAY, LocalTime.of(23, 0)));
+
+        List<ShiftSlot> solved = strategy.solve(List.of(s1, s2), List.of(e1), List.of(), rules());
+
+        long assigned = solved.stream().filter(s -> s.getEmployee() != null).count();
+        assertThat(assigned).isLessThanOrEqualTo(1);
     }
 
     private ShiftSlot slot(long id, LocalDate date) {
