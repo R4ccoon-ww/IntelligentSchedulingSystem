@@ -58,10 +58,10 @@ public class SchedulingCli implements CommandLineRunner {
         violationWriter.write(report, outputDir.resolve("violations.txt"));
     }
 
-    private record CliOptions(Path inputDir, Path outputDir, LocalDate weekStart,
-                              int capacity, Strategy strategy) {
+    record CliOptions(Path inputDir, Path outputDir, LocalDate weekStart,
+                      int capacity, Strategy strategy) {
 
-        private static CliOptions parse(String[] args) {
+        static CliOptions parse(String[] args) {
             Path inputDir = null;
             Path outputDir = null;
             LocalDate weekStart = nextMonday();

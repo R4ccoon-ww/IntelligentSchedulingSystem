@@ -53,10 +53,10 @@
 
 ## 当前实测状态
 
-- **全量测试**：`./mvnw test` → **121 通过，0 失败** ✅
-- **行覆盖率**：**92.8%**（832/897 行，JaCoCo 0.8.12）✅ 超 80% 及格线
-  - 核心三模块（demand / solver / validator）行覆盖率约 **97%**（100% / 93% / 99%）
-  - 覆盖缺口：`SchedulingCli.CliOptions`（参数解析 27 行，0%）、`Schedule` 部分 getter/setter、`SchedulingSystemApplication.main`（3 行）
+- **全量测试**：`./mvnw test` → **128 通过，0 失败** ✅
+- **行覆盖率**：**97.0%**（870/897 行，JaCoCo 0.8.12）✅ 远超 80% 及格线
+  - 核心三模块（demand / solver / validator）行覆盖率约 **99%**（100% / 99% / 99%）
+  - 剩余缺口：`SchedulingSystemApplication.main`（3 行）、`SchedulingCli.run`（Spring 入口 4 行）及少量异常分支/防御代码
 - **可复现性**：`ReproducibilityTest` 通过 ✅
 - **求解器↔校验器一致性**：冒烟对照硬分一致（3830）✅
 - **SonarQube / 延迟门禁**：⏳ 未接入（需 SonarQube 服务端 / 基准脚本），规则已定义待强制
