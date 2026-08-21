@@ -15,7 +15,6 @@ public class SkillChecker {
 
     public static final String CONSTRAINT_ID = "H2";
     public static final String CONSTRAINT_NAME = "技能覆盖";
-    public static final int WEIGHT = 1000;
 
     public List<Violation> check(List<ShiftSlot> slots) {
         List<Violation> violations = new ArrayList<>();

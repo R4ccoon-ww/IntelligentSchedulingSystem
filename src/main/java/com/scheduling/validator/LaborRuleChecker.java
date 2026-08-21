@@ -22,7 +22,6 @@ public class LaborRuleChecker {
 
     public static final String CONSTRAINT_ID = "H5";
     public static final String CONSTRAINT_NAME = "劳动规则";
-    public static final int WEIGHT = 10;
 
     public List<Violation> check(List<ShiftSlot> slots, LaborRules rules) {
         List<Violation> violations = new ArrayList<>();
@@ -39,7 +38,7 @@ public class LaborRuleChecker {
         for (Map.Entry<String, List<ShiftSlot>> group : groupByEmployee(slots).entrySet()) {
             Map<LocalDate, Duration> daily = new HashMap<>();
             for (ShiftSlot slot : group.getValue()) {
-                daily.merge(slot.getDate(), durationOf(slot), Duration::plus);
+                daily.merge(slot.getDate(), DurationUtil.durationOf(slot), Duration::plus);
             }
             for (Duration hours : daily.values()) {
                 if (hours.compareTo(Duration.ofHours(rules.maxDailyHours())) > 0) {
@@ -56,7 +55,7 @@ public class LaborRuleChecker {
         for (Map.Entry<String, List<ShiftSlot>> group : groupByEmployee(slots).entrySet()) {
             Duration weekly = Duration.ZERO;
             for (ShiftSlot slot : group.getValue()) {
-                weekly = weekly.plus(durationOf(slot));
+                weekly = weekly.plus(DurationUtil.durationOf(slot));
             }
             if (weekly.toMinutes() > rules.maxWeeklyHours() * 60L) {
                 violations.add(violation(group.getKey(),
@@ -121,10 +120,6 @@ public class LaborRuleChecker {
             map.computeIfAbsent(slot.getEmployee().id(), k -> new ArrayList<>()).add(slot);
         }
         return map;
-    }
-
-    private static Duration durationOf(ShiftSlot slot) {
-        return Duration.between(slot.getStartAt(), slot.getEndAt());
     }
 
     private static long maxConsecutiveDays(List<LocalDate> dates) {

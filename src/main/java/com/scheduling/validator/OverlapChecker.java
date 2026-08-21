@@ -16,7 +16,6 @@ public class OverlapChecker {
 
     public static final String CONSTRAINT_ID = "H3";
     public static final String CONSTRAINT_NAME = "不重叠";
-    public static final int WEIGHT = 100000;
 
     public List<Violation> check(List<ShiftSlot> slots) {
         List<Violation> violations = new ArrayList<>();

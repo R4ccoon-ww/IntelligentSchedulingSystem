@@ -1,12 +1,16 @@
 package com.scheduling.validator;
 
+import com.scheduling.config.ConstraintWeights;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * 打分分解：硬分（H1–H5 加权和）与软分（S1 + S2 − S3），以及逐约束计数/数值。
  *
- * <p>硬分 = H1×100 + H2×1000 + H3×100000 + H4×10000 + H5×10；
+ * <p>硬分 = H1×{@link ConstraintWeights#H1} + H2×{@link ConstraintWeights#H2}
+ * + H3×{@link ConstraintWeights#H3} + H4×{@link ConstraintWeights#H4}
+ * + H5×{@link ConstraintWeights#H5}；
  * 软分 = S1 + S2 − S3。</p>
  */
 public class ScoreBreakdown {
@@ -32,11 +36,11 @@ public class ScoreBreakdown {
     }
 
     public int hardScore() {
-        return h1 * HeadcountChecker.WEIGHT
-                + h2 * SkillChecker.WEIGHT
-                + h3 * OverlapChecker.WEIGHT
-                + h4 * LeaveChecker.WEIGHT
-                + h5 * LaborRuleChecker.WEIGHT;
+        return h1 * ConstraintWeights.H1
+                + h2 * ConstraintWeights.H2
+                + h3 * ConstraintWeights.H3
+                + h4 * ConstraintWeights.H4
+                + h5 * ConstraintWeights.H5;
     }
 
     public int softScore() {
@@ -60,11 +64,11 @@ public class ScoreBreakdown {
     }
 
     public String toText() {
-        return "硬分 = " + h1 + "×" + HeadcountChecker.WEIGHT
-                + " + " + h2 + "×" + SkillChecker.WEIGHT
-                + " + " + h3 + "×" + OverlapChecker.WEIGHT
-                + " + " + h4 + "×" + LeaveChecker.WEIGHT
-                + " + " + h5 + "×" + LaborRuleChecker.WEIGHT
+        return "硬分 = " + h1 + "×" + ConstraintWeights.H1
+                + " + " + h2 + "×" + ConstraintWeights.H2
+                + " + " + h3 + "×" + ConstraintWeights.H3
+                + " + " + h4 + "×" + ConstraintWeights.H4
+                + " + " + h5 + "×" + ConstraintWeights.H5
                 + " = " + hardScore()
                 + "\n"
                 + "软分 = " + s1 + " + " + s2 + " - " + s3 + " = " + softScore();

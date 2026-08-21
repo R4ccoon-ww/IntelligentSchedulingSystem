@@ -14,7 +14,6 @@ public class HeadcountChecker {
 
     public static final String CONSTRAINT_ID = "H1";
     public static final String CONSTRAINT_NAME = "人数";
-    public static final int WEIGHT = 100;
 
     public List<Violation> check(List<ShiftSlot> slots) {
         List<Violation> violations = new ArrayList<>();

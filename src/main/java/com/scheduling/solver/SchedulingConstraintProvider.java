@@ -8,6 +8,7 @@ import ai.timefold.solver.core.api.score.stream.ConstraintProvider;
 import ai.timefold.solver.core.api.score.stream.Joiners;
 import ai.timefold.solver.core.api.score.stream.bi.BiConstraintStream;
 import ai.timefold.solver.core.api.score.stream.uni.UniConstraintStream;
+import com.scheduling.config.ConstraintWeights;
 import com.scheduling.domain.Employee;
 import com.scheduling.domain.LaborRules;
 import com.scheduling.domain.Leave;
@@ -27,12 +28,6 @@ import java.util.List;
  * 极端违规数量下，低权重约束的累加值可能压过高权重约束。</p>
  */
 public class SchedulingConstraintProvider implements ConstraintProvider {
-
-    public static final int W_H1_UNASSIGNED = 100;
-    public static final int W_H2_SKILL = 1000;
-    public static final int W_H3_NO_OVERLAP = 100000;
-    public static final int W_H4_LEAVE = 10000;
-    public static final int W_H5_LABOR = 10;
 
     @Override
     public Constraint[] defineConstraints(ConstraintFactory constraintFactory) {
@@ -87,7 +82,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
     public Constraint h1Unassigned(ConstraintFactory constraintFactory) {
         return constraintFactory.forEachIncludingUnassigned(ShiftSlot.class)
                 .filter(slot -> slot.getEmployee() == null)
-                .penalize(HardSoftScore.ONE_HARD, slot -> W_H1_UNASSIGNED)
+                .penalize(HardSoftScore.ONE_HARD, slot -> ConstraintWeights.H1)
                 .asConstraint("H1 unassigned");
     }
 
@@ -98,7 +93,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
         return constraintFactory.forEachIncludingUnassigned(ShiftSlot.class)
                 .filter(slot -> slot.getEmployee() != null
                         && !slot.getEmployee().skills().contains(slot.getSkill()))
-                .penalize(HardSoftScore.ONE_HARD, slot -> W_H2_SKILL)
+                .penalize(HardSoftScore.ONE_HARD, slot -> ConstraintWeights.H2)
                 .asConstraint("H2 skill");
     }
 
@@ -110,7 +105,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                         Joiners.equal(ShiftSlot::getEmployee))
                 .filter((a, b) -> a.getStartAt().isBefore(b.getEndAt())
                         && b.getStartAt().isBefore(a.getEndAt()))
-                .penalize(HardSoftScore.ONE_HARD, (a, b) -> W_H3_NO_OVERLAP)
+                .penalize(HardSoftScore.ONE_HARD, (a, b) -> ConstraintWeights.H3)
                 .asConstraint("H3 no-overlap");
     }
 
@@ -123,7 +118,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                         Joiners.equal(slot -> slot.getEmployee().id(), Leave::employeeId))
                 .filter((slot, leave) -> !leave.startDate().isAfter(slot.getDate())
                         && !leave.endDate().isBefore(slot.getDate()))
-                .penalize(HardSoftScore.ONE_HARD, (slot, leave) -> W_H4_LEAVE)
+                .penalize(HardSoftScore.ONE_HARD, (slot, leave) -> ConstraintWeights.H4)
                 .asConstraint("H4 leave");
     }
 
@@ -139,7 +134,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                 .join(constraintFactory.from(LaborRules.class))
                 .filter((employee, date, hours, rules) ->
                         hours.compareTo(Duration.ofHours(rules.maxDailyHours())) > 0)
-                .penalize(HardSoftScore.ONE_HARD, (employee, date, hours, rules) -> W_H5_LABOR)
+                .penalize(HardSoftScore.ONE_HARD, (employee, date, hours, rules) -> ConstraintWeights.H5)
                 .asConstraint("H5 daily hours");
     }
 
@@ -154,7 +149,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                 .join(constraintFactory.from(LaborRules.class))
                 .filter((employee, hours, rules) ->
                         hours.toMinutes() > rules.maxWeeklyHours() * 60L)
-                .penalize(HardSoftScore.ONE_HARD, (employee, hours, rules) -> W_H5_LABOR)
+                .penalize(HardSoftScore.ONE_HARD, (employee, hours, rules) -> ConstraintWeights.H5)
                 .asConstraint("H5 weekly hours");
     }
 
@@ -169,7 +164,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                 .join(constraintFactory.from(LaborRules.class))
                 .filter((employee, dates, rules) ->
                         maxConsecutiveDays(dates) > rules.maxConsecutiveDays())
-                .penalize(HardSoftScore.ONE_HARD, (employee, dates, rules) -> W_H5_LABOR)
+                .penalize(HardSoftScore.ONE_HARD, (employee, dates, rules) -> ConstraintWeights.H5)
                 .asConstraint("H5 consecutive days");
     }
 
@@ -184,7 +179,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                 .join(constraintFactory.from(LaborRules.class))
                 .filter((employee, slots, rules) ->
                         hasInsufficientRest(slots, rules.minRestHours()))
-                .penalize(HardSoftScore.ONE_HARD, (employee, slots, rules) -> W_H5_LABOR)
+                .penalize(HardSoftScore.ONE_HARD, (employee, slots, rules) -> ConstraintWeights.H5)
                 .asConstraint("H5 rest between shifts");
     }
 
@@ -199,7 +194,7 @@ public class SchedulingConstraintProvider implements ConstraintProvider {
                 .join(constraintFactory.from(LaborRules.class))
                 .filter((employee, workingDays, rules) ->
                         7 - workingDays < rules.minRestDaysPerWeek())
-                .penalize(HardSoftScore.ONE_HARD, (employee, workingDays, rules) -> W_H5_LABOR)
+                .penalize(HardSoftScore.ONE_HARD, (employee, workingDays, rules) -> ConstraintWeights.H5)
                 .asConstraint("H5 rest days per week");
     }
 

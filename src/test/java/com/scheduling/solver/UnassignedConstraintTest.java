@@ -1,6 +1,7 @@
 package com.scheduling.solver;
 
 import ai.timefold.solver.test.api.score.stream.ConstraintVerifier;
+import com.scheduling.config.ConstraintWeights;
 import com.scheduling.domain.Employee;
 import com.scheduling.domain.Shift;
 import com.scheduling.domain.ShiftSlot;
@@ -44,7 +45,7 @@ class UnassignedConstraintTest {
 
         verifier.verifyThat(SchedulingConstraintProvider::h1Unassigned)
                 .given(unassigned)
-                .penalizesBy(SchedulingConstraintProvider.W_H1_UNASSIGNED);
+                .penalizesBy(ConstraintWeights.H1);
     }
 
     @Test
@@ -59,13 +60,13 @@ class UnassignedConstraintTest {
 
     @Test
     void hardWeightsFollowPriorityOrderH3OverH4OverH2OverH1OverH5() {
-        assertThat(SchedulingConstraintProvider.W_H3_NO_OVERLAP)
-                .isGreaterThan(SchedulingConstraintProvider.W_H4_LEAVE);
-        assertThat(SchedulingConstraintProvider.W_H4_LEAVE)
-                .isGreaterThan(SchedulingConstraintProvider.W_H2_SKILL);
-        assertThat(SchedulingConstraintProvider.W_H2_SKILL)
-                .isGreaterThan(SchedulingConstraintProvider.W_H1_UNASSIGNED);
-        assertThat(SchedulingConstraintProvider.W_H1_UNASSIGNED)
-                .isGreaterThan(SchedulingConstraintProvider.W_H5_LABOR);
+        assertThat(ConstraintWeights.H3)
+                .isGreaterThan(ConstraintWeights.H4);
+        assertThat(ConstraintWeights.H4)
+                .isGreaterThan(ConstraintWeights.H2);
+        assertThat(ConstraintWeights.H2)
+                .isGreaterThan(ConstraintWeights.H1);
+        assertThat(ConstraintWeights.H1)
+                .isGreaterThan(ConstraintWeights.H5);
     }
 }

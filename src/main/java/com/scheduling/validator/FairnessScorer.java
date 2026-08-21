@@ -22,7 +22,7 @@ public class FairnessScorer {
             if (employee == null) {
                 continue;
             }
-            hoursPerEmployee.merge(employee.id(), durationOf(slot), Duration::plus);
+            hoursPerEmployee.merge(employee.id(), DurationUtil.durationOf(slot), Duration::plus);
         }
         if (hoursPerEmployee.isEmpty()) {
             return 0;
@@ -41,9 +41,5 @@ public class FairnessScorer {
             penalty += (int) (diffMinutes / 60);
         }
         return penalty;
-    }
-
-    private static Duration durationOf(ShiftSlot slot) {
-        return Duration.between(slot.getStartAt(), slot.getEndAt());
     }
 }

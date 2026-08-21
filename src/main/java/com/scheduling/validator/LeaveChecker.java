@@ -16,7 +16,6 @@ public class LeaveChecker {
 
     public static final String CONSTRAINT_ID = "H4";
     public static final String CONSTRAINT_NAME = "请假";
-    public static final int WEIGHT = 10000;
 
     public List<Violation> check(List<ShiftSlot> slots, List<Leave> leaves) {
         List<Violation> violations = new ArrayList<>();
