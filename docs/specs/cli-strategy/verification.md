@@ -62,3 +62,10 @@
 - 全量测试：`./mvnw test` → 121 通过、0 失败。
 - 端到端冒烟已跑通：样例数据产出 `schedule.json`（11 指派）+ `violations.txt`（41 违规，硬分 3830，与求解器硬分一致）。
 - backlog：`GreedyStrategy` 劳动规则/重叠逻辑去重、`%f` Locale、`--capacity` 异常类型、测试 cwd 依赖。
+
+## 最终验证小结
+
+- **命令与结果**：`./mvnw test` → 128 通过、0 失败；行覆盖率 97.0%（JaCoCo）。
+- **失败后的修复与复跑**：Slice 4 由子 agent 因 API 余额（402）中断 → controller 内联补完；补贪心硬约束测试（`ecee1ce`）+ CLI 参数解析测试（`e65b478`）→ 复跑绿。
+- **必要的人工验证记录**：端到端冒烟——`spring-boot:run` 真实产出 `schedule.json`（11 指派）+ `violations.txt`（41 违规，硬分 3830）。
+- **未执行项与剩余风险**：`GreedyStrategy` 劳动规则/重叠逻辑第 3 份实现待去重；`%f` 未用 `Locale.ROOT`；`--capacity` 异常类型不一致。

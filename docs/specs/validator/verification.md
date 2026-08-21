@@ -70,3 +70,10 @@
 
 - 全量测试：`./mvnw test` → 110 通过、0 失败。
 - 独立性与一致性：审查确认 `grep "import com.scheduling.solver"` 零匹配；逐约束与 `SchedulingConstraintProvider` 语义一致。
+
+## 最终验证小结
+
+- **命令与结果**：`./mvnw -Dtest=<Checker|Scorer>Test test` 全绿；全量 128 通过、0 失败。
+- **失败后的修复与复跑**：审查重构一轮（`60823f3`）——权重常量抽取到 `ConstraintWeights`（非测试失败，防漂移维护性重构）。
+- **必要的人工验证记录**：独立性人工核对——`grep "import com.scheduling.solver"` 零匹配；逐约束与 `SchedulingConstraintProvider` 语义对照一致。
+- **未执行项与剩余风险**：无。

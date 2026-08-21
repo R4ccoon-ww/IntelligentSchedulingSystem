@@ -54,3 +54,10 @@
 
 - 全量测试：`./mvnw test` → 33 通过、0 失败。
 - 关键假设：容量默认 20、同星期几均值预测、技能按 requiredBySkill 配比拆分——均待真实数据校准。
+
+## 最终验证小结
+
+- **命令与结果**：`./mvnw -Dtest=<Forecaster|Staffing|SkillAllocator|SlotGenerator|DemandService>Test test` 全绿；全量 128 通过、0 失败。
+- **失败后的修复与复跑**：审查修复一轮（`4b64cdf`）——新增午夜桶/漂移/身份回归测试 RED → 修 `parseBucket` 午夜归一、技能排序确定性、`ShiftSlot` equals/hashCode → 复跑绿。
+- **必要的人工验证记录**：无。
+- **未执行项与剩余风险**：跨午夜夜班次日尾段近似、capacity=20 假设——待真实数据校准。
