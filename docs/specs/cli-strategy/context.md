@@ -11,10 +11,10 @@
 - **为什么**：贪心与 Timefold 可互替，供多策略对比复用。
 - **后果**：`Schedule` 在 `TimefoldStrategy` 内部组装，接口只暴露槽位+员工+请假+规则。
 
-### 贪心手写劳动规则 vs 委托 validator
+### 贪心复用 validator 的 checker 判定硬约束
 
-- **为什么**：贪心需增量判断（每步 O(候选)），委托完整 checker 太慢。
-- **后果**：劳动规则/重叠逻辑成为第 3 份实现，有漂移风险（backlog：应抽共享规则引擎或委托）。
+- **为什么**：消除第 3 份劳动规则/重叠逻辑，避免与 validator 规则漂移；委托 `SkillChecker`/`OverlapChecker`/`LeaveChecker`/`LaborRuleChecker` 对「候选槽位 + 已指派」做增量判定。
+- **后果**：候选判定成本略升（每候选跑 4 个 checker），但贪心只是 baseline，性能可接受。
 
 ### `schedule.json` 扁平指派列表
 

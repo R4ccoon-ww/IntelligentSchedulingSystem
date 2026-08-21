@@ -4,9 +4,11 @@ import com.scheduling.domain.Employee;
 import com.scheduling.domain.LaborRules;
 import com.scheduling.domain.Leave;
 import com.scheduling.domain.ShiftSlot;
+import com.scheduling.validator.LaborRuleChecker;
+import com.scheduling.validator.LeaveChecker;
+import com.scheduling.validator.OverlapChecker;
+import com.scheduling.validator.SkillChecker;
 
-import java.time.Duration;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -20,12 +22,17 @@ import java.util.Map;
  *   <li>槽位按稀缺度（可选员工数）升序，越稀缺越先填；</li>
  *   <li>每个槽位从可选员工中选软分贡献（S1 偏好班次类型命中）最大者，平局按员工 id；</li>
  *   <li>无可选员工则留空（未指派）；</li>
- *   <li>增量保证 H3 不重叠与 H5 劳动规则不被违反。</li>
+ *   <li>硬约束（H2 技能 / H3 重叠 / H4 请假 / H5 劳动规则）复用独立校验器的 checker 判定，避免与 validator 规则漂移。</li>
  * </ol>
  *
  * <p>对入参槽位做防御性拷贝，不修改调用方列表。</p>
  */
 public class GreedyStrategy implements Strategy {
+
+    private final SkillChecker skillChecker = new SkillChecker();
+    private final OverlapChecker overlapChecker = new OverlapChecker();
+    private final LeaveChecker leaveChecker = new LeaveChecker();
+    private final LaborRuleChecker laborRuleChecker = new LaborRuleChecker();
 
     @Override
     public List<ShiftSlot> solve(List<ShiftSlot> slots, List<Employee> employees,
@@ -82,96 +89,23 @@ public class GreedyStrategy implements Strategy {
         return count;
     }
 
+    /**
+     * 判断把 {@code employee} 指派到 {@code slot}（叠加该员工已指派的 {@code assigned}）
+     * 是否不违反任何硬约束。约束语义复用独立校验器的 checker，保证与 validator 一致。
+     */
     private boolean isEligible(ShiftSlot slot, Employee employee, List<Leave> leaves,
                                LaborRules rules, List<ShiftSlot> assigned) {
-        if (!employee.skills().contains(slot.getSkill())) {
-            return false;
+        slot.setEmployee(employee);
+        try {
+            List<ShiftSlot> candidate = new ArrayList<>(assigned.size() + 1);
+            candidate.add(slot);
+            candidate.addAll(assigned);
+            return skillChecker.check(candidate).isEmpty()
+                    && overlapChecker.check(candidate).isEmpty()
+                    && leaveChecker.check(candidate, leaves).isEmpty()
+                    && laborRuleChecker.check(candidate, rules).isEmpty();
+        } finally {
+            slot.setEmployee(null);
         }
-        if (isOnLeave(employee.id(), slot.getDate(), leaves)) {
-            return false;
-        }
-        for (ShiftSlot other : assigned) {
-            if (overlaps(slot, other)) {
-                return false;
-            }
-        }
-        return respectsLaborRules(slot, assigned, rules);
-    }
-
-    private boolean isOnLeave(String employeeId, LocalDate date, List<Leave> leaves) {
-        for (Leave leave : leaves) {
-            if (leave.employeeId().equals(employeeId)
-                    && !leave.startDate().isAfter(date)
-                    && !leave.endDate().isBefore(date)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean overlaps(ShiftSlot a, ShiftSlot b) {
-        return a.getStartAt().isBefore(b.getEndAt()) && b.getStartAt().isBefore(a.getEndAt());
-    }
-
-    private boolean respectsLaborRules(ShiftSlot slot, List<ShiftSlot> assigned, LaborRules rules) {
-        long slotMinutes = durationMinutes(slot);
-        long dailyMinutes = slotMinutes;
-        long weeklyMinutes = slotMinutes;
-        List<LocalDate> dates = new ArrayList<>();
-        dates.add(slot.getDate());
-        for (ShiftSlot other : assigned) {
-            if (other.getDate().equals(slot.getDate())) {
-                dailyMinutes += durationMinutes(other);
-            }
-            weeklyMinutes += durationMinutes(other);
-            dates.add(other.getDate());
-        }
-
-        if (dailyMinutes > rules.maxDailyHours() * 60L) {
-            return false;
-        }
-        if (weeklyMinutes > rules.maxWeeklyHours() * 60L) {
-            return false;
-        }
-        if (maxConsecutiveDays(dates) > rules.maxConsecutiveDays()) {
-            return false;
-        }
-        long workingDays = dates.stream().distinct().count();
-        if (7 - workingDays < rules.minRestDaysPerWeek()) {
-            return false;
-        }
-
-        List<ShiftSlot> all = new ArrayList<>(assigned);
-        all.add(slot);
-        all.sort(Comparator.comparing(ShiftSlot::getStartAt));
-        for (int i = 0; i + 1 < all.size(); i++) {
-            Duration rest = Duration.between(all.get(i).getEndAt(), all.get(i + 1).getStartAt());
-            if (!rest.isNegative() && rest.toMinutes() < rules.minRestHours() * 60L) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private long durationMinutes(ShiftSlot slot) {
-        return Duration.between(slot.getStartAt(), slot.getEndAt()).toMinutes();
-    }
-
-    private static long maxConsecutiveDays(List<LocalDate> dates) {
-        List<LocalDate> sorted = dates.stream().distinct().sorted().toList();
-        if (sorted.isEmpty()) {
-            return 0;
-        }
-        long maxRun = 1;
-        long run = 1;
-        for (int i = 1; i < sorted.size(); i++) {
-            if (sorted.get(i).equals(sorted.get(i - 1).plusDays(1))) {
-                run++;
-                maxRun = Math.max(maxRun, run);
-            } else {
-                run = 1;
-            }
-        }
-        return maxRun;
     }
 }

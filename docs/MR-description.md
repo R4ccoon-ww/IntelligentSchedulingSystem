@@ -38,7 +38,7 @@
 - **over-constrained（nullable 变量 + 未指派惩罚）**：人手不足时允许留空，按权重做最小违规。
 - **`@PlanningId` 代理 id**：同班次同技能 N 个槽位无自然唯一键，需代理 id 才能正确去重。
 - **跨午夜夜班"次日尾段"近似**：只取开始日桶客流（待真实数据校准）。
-- **贪心 baseline 手写第 3 份规则**：为增量判断速度牺牲 DRY（已列 backlog）。
+- **贪心 baseline 复用 validator checker**：委托独立校验器的 checker 判定硬约束，消除规则漂移。
 - **终止条件 `unimprovedStepCount` 而非 `bestScoreFeasible`**：后者停在首个硬可行解、不优化软分。
 
 ## 怎么验证
@@ -57,6 +57,6 @@
 ## 风险 / 未完成
 
 - **待真实数据校准**：输入 schema、跨午夜尾段、capacity=20、劳动规则默认值均为假设（附件 `考题-智能排班系统/` 尚未提供）。
-- **backlog**：`GreedyStrategy` 规则去重、`%f` 未用 `Locale.ROOT`、`--capacity` 异常类型不一致。
+- **backlog**：`%f` 未用 `Locale.ROOT`、`--capacity` 异常类型不一致。
 - **门禁未强制**：SonarQube（需服务端）、延迟 P95/P99（需基准脚本）已定义未接入。
 - **已知 Minor**：S2/S3 不计零班员工、H5 rest-between 按员工布尔粒度、Late Acceptance 严格最优点空转（仅测试时长）。
