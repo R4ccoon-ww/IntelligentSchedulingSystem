@@ -4,7 +4,7 @@
 
 从零实现命令行智能排班系统：读 5 个输入文件 → 客流预测 → 排班求解 → 独立校验 → 输出 `schedule.json` + `violations.txt`。技术栈 **Java 21 + Spring Boot 3.4.3 + Timefold Solver 1.32.0**。
 
-**规模**：50 提交、115 文件变更（+6211 / −2）、39 个测试类、约 2400 行主代码。
+**规模**：56 提交、143 追踪文件、128 测试（0 失败）、行覆盖率 97.3%、约 2300 行主代码。已合并至 `main`。
 
 ## 改了什么
 
@@ -44,15 +44,15 @@
 ## 怎么验证
 
 ```bash
-./mvnw test                                   # 128 测试、0 失败
-./mvnw test jacoco:report                     # 行覆盖率 97.0%（核心三模块 ~99%）
+./mvnw clean verify                          # 全量回归：128 测试 + 覆盖率门禁（jacoco:check）
+./mvnw test jacoco:report                    # 行覆盖率 97.3%（核心三模块 ~99%）
 ./mvnw spring-boot:run -Dspring-boot.run.arguments="--input src/test/resources --output target/smoke --week-start 2026-08-24 --strategy timefold"
 ```
 
 - **128 测试**覆盖：解析边界（跨午夜/跨天请假）、预测/换算/拆分、12 条约束（`ConstraintVerifier` 逐条）、校验器逐约束、贪心硬约束、CLI 参数解析、可复现（两次运行 `schedule.json` 逐字节一致）。
 - **求解器 ↔ 校验器一致性**：冒烟硬分 −3830（求解器）== 3830（校验器），两份独立实现结果逐位一致。
 - **端到端冒烟**：真实产出 `schedule.json`（11 指派）+ `violations.txt`（41 违规）。
-- **质量门禁**：`docs/quality-gates.md` 定义了测试/覆盖率/复杂度/SonarQube/延迟 P95/P99 的及格线；测试、覆盖率、可复现、一致性四道已通过，SonarQube 与延迟待工具接入。
+- **质量门禁**：`docs/quality-gates.md` 定义了测试/覆盖率/复杂度/SonarQube/延迟 P95/P99 的及格线；测试、覆盖率（`jacoco:check` 已硬执行）、可复现、一致性四道已通过，SonarQube 与延迟待工具接入。
 
 ## 风险 / 未完成
 
