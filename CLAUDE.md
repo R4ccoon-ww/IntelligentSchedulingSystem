@@ -2,8 +2,6 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-开工前先读 `智能排班系统-prd.txt`（题目）与本文件。
-
 ## 项目概述
 
 命令行**智能排班系统**：基于员工信息、请假、班次需求、客流与劳动规则，自动生成下一周排班（输出 `schedule.json` + `violations.txt`）。
